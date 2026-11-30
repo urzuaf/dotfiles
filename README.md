@@ -1,46 +1,38 @@
 # Dotfiles
 
+Entorno de desarrollo en terminal para macOS optimizado para máxima velocidad y bajo consumo de recursos (Neovim + Tmux + Kitty + Catppuccin Mocha).
+
 ## Contenido
 
-- **`nvim/`**: Configuración completa de Neovim con LazyVim, tema Dracula, extras para Go, Python, .NET (C#), SQL, Tailwind, Markdown render y asistentes de IA.
-- **`tmux/`**: Configuración de Tmux (`.tmux.conf`) con soporte de mouse/trackpad, splits intuitivos, colores 24-bit True Color y teclas extendidas.
-- **`kitty/`**: Configuración de la terminal Kitty con tema Dracula, soporte de fuente CaskaydiaCove Nerd Font y atajos de teclado.
+- **`nvim/`**: Configuración completa de Neovim con LazyVim, tema Catppuccin Mocha, extras para Go, Python, .NET (C#), SQL, Tailwind, Markdown render y explorador con archivos ocultos y de gitignore siempre visibles.
+- **`tmux/`**: Configuración de Tmux con prefijo `Ctrl + a`, historial de 50.000 líneas, splits intuitivos, soporte de mouse, barra de estado Catppuccin Mocha y buscador de proyectos `tmux-sessionizer`.
+- **`kitty/`**: Configuración de Kitty con tema Catppuccin Mocha, fuente CaskaydiaCove Nerd Font y mapeo de `Shift + Enter` para agentes de IA.
+- **`bin/tmux-sessionizer`**: Selector difuso de proyectos que construye automáticamente el entorno con Neovim (60%) y dos terminales (40%).
+- **`kickstart.sh`**: Instalador desatendido para Mac nuevas (instala dependencias faltantes vía Homebrew y crea los enlaces simbólicos).
+- **`install.sh`**: Enlazador de symlinks seguro e idempotente.
 
 ---
 
-## 💻 Instalación en Mac
+## ⚡ Instalación en una Mac nueva (1 solo comando)
 
-1. **Instalar herramientas base con Homebrew:**
-   ```bash
-   brew install git neovim tmux ripgrep fd
-   brew install --cask kitty font-caskaydia-cove-nerd-font
-   ```
+En una máquina limpia, solo clona y ejecuta el kickstart:
 
-2. **Clonar este repositorio:**
-   ```bash
-   git clone https://github.com/urzuaf/dotfiles.git ~/dotfiles
-   ```
+```bash
+git clone https://github.com/urzuaf/dotfiles.git ~/dotfiles
+chmod +x ~/dotfiles/kickstart.sh
+~/dotfiles/kickstart.sh
+```
 
-3. **Ejecutar el script de instalación (crea los enlaces simbólicos automáticamente):**
-   ```bash
-   cd ~/dotfiles
-   chmod +x install.sh
-   ./install.sh
-   ```
-
-4. **Iniciar Neovim:**
-   ```bash
-   nvim
-   ```
-   *LazyVim descargará e instalará todos los plugins automáticamente en menos de un minuto.*
+El script se encarga de:
+- Instalar Homebrew si no existe.
+- Verificar e instalar las herramientas faltantes (`git`, `neovim`, `tmux`, `fzf`, `ripgrep`, `fd`, `kitty`, `font-caskaydia-cove-nerd-font`).
+- Crear todos los enlaces simbólicos en `~/.config/` y `~/.local/bin/`.
 
 ---
 
-## 🔄 Cómo actualizar los cambios a GitHub
+## 🔄 Cómo sincronizar cambios a GitHub
 
-Como las configuraciones en `~/.config/` son enlaces directos a este repositorio, cualquier cambio que hagas en Neovim, Kitty o Tmux se refleja aquí de inmediato.
-
-Para guardar tus cambios en GitHub:
+Como las rutas del sistema apuntan a este repositorio mediante enlaces simbólicos, cualquier cambio en Neovim, Kitty o Tmux se refleja aquí de inmediato:
 
 ```bash
 cd ~/dotfiles

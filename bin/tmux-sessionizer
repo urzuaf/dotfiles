@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+
+# Use directory passed as argument if provided
+if [[ $# -eq 1 ]]; then
+    selected=$1
+else
+    # Check for existing project directories
+    search_dirs=()
+    for dir in "$HOME/Codigos" "$HOME/proyectos" "$HOME/projects" "$HOME/work" "$HOME/dotfiles"; do
+        if [[ -d "$dir" ]]; then
+            search_dirs+=("$dir")
+        fi
+    done
+
+    # Ensure search directories exist before querying
+    if [[ ${#search_dirs[@]} -eq 0 ]]; then
+        echo "No project directories found."
+        exit 1
+    fi
+
+    # Select project directory using fzf
+    selected=$(find "${search_dirs[@]}" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | fzf)
+fi
+
+# Exit if selection was aborted
+if [[ -z "$selected" ]]; then
+    exit 0
+fi
+
+# Sanitize session name for tmux compatibility
+selected_name=$(basename "$selected" | tr . _)
+
+# Create workspace session with IDE layout if it does not exist
+if ! tmux has-session -t="$selected_name" 2>/dev/null; then
+    # Create session with main window
+    tmux new-session -d -s "$selected_name" -c "$selected" -n "code"
+
+    # Split screen vertically creating right column with forty percent width
+    tmux split-window -h -t "$selected_name:code" -c "$selected" -p 40
+
+    # Split right column horizontally creating two stacked terminal panes
+    tmux split-window -v -t "$selected_name:code.2" -c "$selected" -p 40
+
+    # Launch Neovim in left pane
+    tmux send-keys -t "$selected_name:code.1" "nvim" C-m
+
+    # Set focus back to Neovim pane
+    tmux select-pane -t "$selected_name:code.1"
+fi
+
+# Attach or switch to the session depending on execution context
+if [[ -z "$TMUX" ]]; then
+    tmux attach-session -t "$selected_name"
+else
+    tmux switch-client -t "$selected_name"
+fi
