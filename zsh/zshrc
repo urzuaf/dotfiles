@@ -1,0 +1,28 @@
+# Homebrew environment
+if [[ -d "/opt/homebrew/bin" ]]; then
+  export PATH="/opt/homebrew/bin:$PATH"
+fi
+
+if [[ -d "/opt/homebrew/lib/pkgconfig" ]]; then
+  export PKG_CONFIG_PATH="/opt/homebrew/lib/pkgconfig:$PKG_CONFIG_PATH"
+fi
+
+# User local binaries (tmux-sessionizer, CLIs, etc.)
+export PATH="$HOME/.local/bin:$PATH"
+
+# Go binaries
+if command -v go >/dev/null 2>&1; then
+  export PATH="$PATH:$(go env GOPATH)/bin"
+fi
+
+# Disable terminal flow control so Ctrl+s / Cmd+s reaches Neovim
+[[ -t 0 ]] && stty -ixon
+
+# Word navigation with Option + Arrow keys (inside and outside Tmux)
+bindkey '^[[1;3D' backward-word
+bindkey '^[[1;3C' forward-word
+bindkey '^[b' backward-word
+bindkey '^[f' forward-word
+
+# Load machine-specific or private settings (not tracked in git)
+[[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"

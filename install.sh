@@ -8,8 +8,7 @@ echo "🔗 Configurando enlaces simbólicos desde $DOTFILES_DIR..."
 mkdir -p "$HOME/.config"
 mkdir -p "$HOME/.local/bin"
 
-# Función robusta: si ya existe una carpeta o archivo físico (ej: creado por Kitty o Neovim),
-# lo remueve primero para evitar crear enlaces anidados como ~/.config/kitty/kitty
+# Remove existing target before creating symlink to avoid nested links
 link_path() {
   local src="$1"
   local dest="$2"
@@ -20,17 +19,29 @@ link_path() {
   echo "  ✓ $dest -> $src"
 }
 
-# Configuraciones de aplicaciones
+# Preserve existing non-symlink .zshrc as .zshrc.local before linking
+if [ -f "$HOME/.zshrc" ] && [ ! -L "$HOME/.zshrc" ]; then
+  if [ ! -f "$HOME/.zshrc.local" ]; then
+    mv "$HOME/.zshrc" "$HOME/.zshrc.local"
+    echo "  ↪ Existing ~/.zshrc moved to ~/.zshrc.local"
+  else
+    mv "$HOME/.zshrc" "$HOME/.zshrc.bak"
+    echo "  ↪ Existing ~/.zshrc backed up to ~/.zshrc.bak"
+  fi
+fi
+
+# Application configurations
 link_path "$DOTFILES_DIR/nvim" "$HOME/.config/nvim"
 link_path "$DOTFILES_DIR/kitty" "$HOME/.config/kitty"
 link_path "$DOTFILES_DIR/tmux/tmux.conf" "$HOME/.tmux.conf"
+link_path "$DOTFILES_DIR/zsh/zshrc" "$HOME/.zshrc"
 
-# Scripts y binarios personalizados
+# Custom scripts and binaries
 chmod +x "$DOTFILES_DIR/bin/tmux-sessionizer"
 link_path "$DOTFILES_DIR/bin/tmux-sessionizer" "$HOME/.local/bin/tmux-sessionizer"
 
 echo ""
-echo "🎉 ¡Dotfiles instalados correctamente!"
-echo "Dependencias recomendadas en macOS:"
-echo "  brew install neovim tmux fzf ripgrep fd"
-echo "  brew install --cask kitty font-caskaydia-cove-nerd-font"
+echo "Reload:"
+echo "  zsh:   source ~/.zshrc"
+echo "  tmux:  tmux source-file ~/.tmux.conf"
+echo "  kitty: Ctrl+Cmd+, (or: pkill -USR1 kitty)"
