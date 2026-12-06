@@ -15,6 +15,11 @@ if command -v go >/dev/null 2>&1; then
   export PATH="$PATH:$(go env GOPATH)/bin"
 fi
 
+# Default zk notebook directory
+if [[ -d "$HOME/Codigos/notas" ]]; then
+  export ZK_NOTEBOOK_DIR="$HOME/Codigos/notas"
+fi
+
 # Disable terminal flow control so Ctrl+s / Cmd+s reaches Neovim
 [[ -t 0 ]] && stty -ixon
 

@@ -35,10 +35,13 @@ link_path "$DOTFILES_DIR/nvim" "$HOME/.config/nvim"
 link_path "$DOTFILES_DIR/kitty" "$HOME/.config/kitty"
 link_path "$DOTFILES_DIR/tmux/tmux.conf" "$HOME/.tmux.conf"
 link_path "$DOTFILES_DIR/zsh/zshrc" "$HOME/.zshrc"
+link_path "$DOTFILES_DIR/zk" "$HOME/.config/zk"
 
 # Custom scripts and binaries
 chmod +x "$DOTFILES_DIR/bin/tmux-sessionizer"
 link_path "$DOTFILES_DIR/bin/tmux-sessionizer" "$HOME/.local/bin/tmux-sessionizer"
+chmod +x "$DOTFILES_DIR/bin/zk-daily"
+link_path "$DOTFILES_DIR/bin/zk-daily" "$HOME/.local/bin/zk-daily"
 
 echo ""
 echo "Reload:"

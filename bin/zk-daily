@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -e
+
+# Print only the resulting file path when invoked from Neovim
+print_only=false
+if [[ "${1:-}" == "--print-path" ]]; then
+    print_only=true
+fi
+
+notebook_dir="${ZK_NOTEBOOK_DIR:-$HOME/Codigos/notas}"
+daily_dir="$notebook_dir/daily"
+mkdir -p "$daily_dir"
+
+today=$(date +"%Y-%m-%d")
+weekday=$(date +"%A")
+target_file="$daily_dir/$today.md"
+
+# Create today's note only if it does not already exist
+if [[ ! -f "$target_file" ]]; then
+    # Find the most recent previous daily note (handles weekends and skipped days)
+    prev_file=$(find "$daily_dir" -maxdepth 1 -type f -name "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md" \
+        | sort \
+        | awk -v today="$target_file" '$0 < today' \
+        | tail -n 1)
+
+    if [[ -n "$prev_file" && -f "$prev_file" ]]; then
+        # Write fresh header with today's date
+        {
+            printf -- "---\n"
+            printf "title: %s\n" "$today"
+            printf "date: %s\n" "$today"
+            printf "tags: [daily]\n"
+            printf -- "---\n\n"
+            printf "# %s — %s\n" "$today" "$weekday"
+
+            # Copy full body from previous daily note without removing any lines
+            awk '
+                BEGIN { in_fm = 0; fm_done = 0; skipped_h1 = 0 }
+                NR == 1 && /^---[[:space:]]*$/ { in_fm = 1; next }
+                in_fm && /^---[[:space:]]*$/ { in_fm = 0; fm_done = 1; next }
+                in_fm { next }
+                !skipped_h1 && /^[[:space:]]*$/ { next }
+                !skipped_h1 && /^# / { skipped_h1 = 1; next }
+                {
+                    if (!skipped_h1) { skipped_h1 = 1 }
+                    print
+                }
+            ' "$prev_file"
+        } > "$target_file"
+    else
+        # Fall back to zk daily template when no previous daily note exists
+        zk new --no-input --print-path "$daily_dir" >/dev/null
+    fi
+fi
+
+if [[ "$print_only" == true ]]; then
+    printf "%s\n" "$target_file"
+else
+    exec "${EDITOR:-nvim}" "$target_file"
+fi

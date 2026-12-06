@@ -26,6 +26,7 @@ CLI_TOOLS=(
     fzf
     ripgrep
     fd
+    zk
 )
 
 echo ""

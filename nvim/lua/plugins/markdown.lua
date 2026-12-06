@@ -1,40 +1,41 @@
 return {
-  -- Configuración limpia y elegante de Markdown
+  -- Full render-markdown.nvim configuration with Obsidian-like live preview
   {
     "MeanderingProgrammer/render-markdown.nvim",
     opts = {
+      preset = "obsidian",
       heading = {
-        sign = false,
-        backgrounds = {},
-        -- Oculta los '#' por completo: el título queda como texto limpio
-        icons = { "" },
+        enabled = true,
+        sign = true,
+        icons = { "󰲡 ", "󰲣 ", "󰲥 ", "󰲧 ", "󰲩 ", "󰲫 " },
         position = "overlay",
-        width = "block",
+        width = "full",
       },
       code = {
-        sign = false,
-        style = "normal",
-        width = "block",
-        right_pad = 0,
-      },
-      dash = {
         enabled = true,
-        icon = "─",
-      },
-      bullet = {
-        icons = { "•", "◦", "▪", "▫" },
+        sign = true,
+        style = "full",
+        position = "left",
+        width = "block",
+        right_pad = 2,
       },
       checkbox = {
         enabled = true,
       },
+      bullet = {
+        enabled = true,
+        icons = { "●", "○", "◆", "◇" },
+      },
       pipe_table = {
-        style = "normal",
+        enabled = true,
+        preset = "round",
+        style = "full",
       },
     },
-    ft = { "markdown" },
+    ft = { "markdown", "norg", "rmd", "org", "codecompanion" },
   },
 
-  -- Silenciar warnings de markdownlint
+  -- Silence noisy markdownlint warnings
   {
     "mfussenegger/nvim-lint",
     optional = true,
