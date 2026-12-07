@@ -3,3 +3,4 @@
 -- Add any additional options here
 
 vim.opt.conceallevel = 2
+vim.opt.spelllang = { "es", "en" }
