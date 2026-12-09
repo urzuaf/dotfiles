@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -e
+
+# Ensure Homebrew binaries such as fzf and tmux are on PATH inside tmux popups
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+list_sessions() {
+    local current
+    current=$(tmux display-message -p '#S' 2>/dev/null || true)
+    tmux list-sessions -F '#{session_name}	#{session_windows}' 2>/dev/null | while IFS=$'\t' read -r name windows; do
+        if [[ "$name" == "$current" ]]; then
+            printf '%s\t\033[1;34m●  %s\033[0m \033[90m(%sw)\033[0m\n' "$name" "$name" "$windows"
+        else
+            printf '%s\t\033[37m○  %s\033[0m \033[90m(%sw)\033[0m\n' "$name" "$name" "$windows"
+        fi
+    done
+}
+
+# Support internal reload mode for fzf bindings
+if [[ "${1:-}" == "--list" ]]; then
+    list_sessions
+    exit 0
+fi
+
+selected=$(list_sessions | fzf \
+    --ansi \
+    --reverse \
+    --delimiter=$'\t' \
+    --with-nth=2 \
+    --prompt=" " \
+    --pointer="▶" \
+    --header="Enter: switch  │  Ctrl-x: kill session  │  Esc: close" \
+    --color="bg+:#264f78,fg+:#ffffff,hl:#569cd6,hl+:#9cdcfe,info:#6a9955,prompt:#569cd6,pointer:#569cd6,header:#858585,border:#3c3c3c" \
+    --preview='tmux list-windows -t {1} -F "  #I: #W #{?window_active,(active),}" && echo "────────────────────────────────────────" && tmux capture-pane -ep -t {1}' \
+    --preview-window="right:60%:border-left" \
+    --bind="ctrl-x:execute-silent(tmux kill-session -t {1})+reload($0 --list)" \
+    || true)
+
+[[ -z "$selected" ]] && exit 0
+
+target_session=$(printf '%s' "$selected" | cut -f1)
+tmux switch-client -t "$target_session"

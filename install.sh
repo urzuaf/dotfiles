@@ -40,6 +40,8 @@ link_path "$DOTFILES_DIR/zk" "$HOME/.config/zk"
 # Custom scripts and binaries
 chmod +x "$DOTFILES_DIR/bin/tmux-sessionizer"
 link_path "$DOTFILES_DIR/bin/tmux-sessionizer" "$HOME/.local/bin/tmux-sessionizer"
+chmod +x "$DOTFILES_DIR/bin/tmux-session-picker"
+link_path "$DOTFILES_DIR/bin/tmux-session-picker" "$HOME/.local/bin/tmux-session-picker"
 chmod +x "$DOTFILES_DIR/bin/zk-daily"
 link_path "$DOTFILES_DIR/bin/zk-daily" "$HOME/.local/bin/zk-daily"
 
