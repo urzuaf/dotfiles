@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+set -e
+
+# Ensure Homebrew binaries such as fzf and tmux are on PATH inside tmux popups
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 # Use directory passed as argument if provided
 if [[ $# -eq 1 ]]; then
@@ -18,8 +22,33 @@ else
         exit 1
     fi
 
-    # Select project directory using fzf
-    selected=$(find "${search_dirs[@]}" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | fzf)
+    # Build formatted list indicating already active tmux sessions
+    active_sessions=$(tmux list-sessions -F '#{session_name}' 2>/dev/null || true)
+
+    choice=$(find "${search_dirs[@]}" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | while IFS= read -r dir; do
+        name=$(basename "$dir")
+        parent=$(basename "$(dirname "$dir")")
+        session_key=$(printf '%s' "$name" | tr . _)
+        if printf '%s\n' "$active_sessions" | grep -Fxq "$session_key"; then
+            printf '%s\t\033[1;34m●  %s\033[0m \033[90m(%s)\033[0m\n' "$dir" "$name" "$parent"
+        else
+            printf '%s\t\033[37m○  %s\033[0m \033[90m(%s)\033[0m\n' "$dir" "$name" "$parent"
+        fi
+    done | fzf \
+        --ansi \
+        --reverse \
+        --delimiter=$'\t' \
+        --with-nth=2 \
+        --prompt=" " \
+        --pointer="▶" \
+        --header="Enter: open / switch project  │  Esc: close" \
+        --color="bg+:#264f78,fg+:#ffffff,hl:#569cd6,hl+:#9cdcfe,info:#6a9955,prompt:#569cd6,pointer:#569cd6,header:#858585,border:#3c3c3c" \
+        --preview='echo "Path: {1}" && (git -C {1} rev-parse --is-inside-work-tree >/dev/null 2>&1 && echo "Branch: $(git -C {1} branch --show-current)" && git -C {1} status -sb | head -n 12) && echo "────────────────────────────────────────" && ls -la {1} | head -n 20' \
+        --preview-window="right:55%:border-left" \
+        || true)
+
+    [[ -z "$choice" ]] && exit 0
+    selected=$(printf '%s' "$choice" | cut -f1)
 fi
 
 # Exit if selection was aborted
