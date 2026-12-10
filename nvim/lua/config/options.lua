@@ -4,3 +4,4 @@
 
 vim.opt.conceallevel = 2
 vim.opt.spelllang = { "es", "en" }
+vim.g.autoformat = false
