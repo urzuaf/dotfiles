@@ -44,6 +44,13 @@ chmod +x "$DOTFILES_DIR/bin/tmux-session-picker"
 link_path "$DOTFILES_DIR/bin/tmux-session-picker" "$HOME/.local/bin/tmux-session-picker"
 chmod +x "$DOTFILES_DIR/bin/zk-daily"
 link_path "$DOTFILES_DIR/bin/zk-daily" "$HOME/.local/bin/zk-daily"
+chmod +x "$DOTFILES_DIR/bin/theme-switch"
+link_path "$DOTFILES_DIR/bin/theme-switch" "$HOME/.local/bin/theme-switch"
+
+# Initialize default theme if none is configured yet
+if [ ! -f "$HOME/.config/current-theme/name" ]; then
+  "$HOME/.local/bin/theme-switch" vscode-dark
+fi
 
 echo ""
 echo "Reload:"
