@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -e
+
+# Ensure Homebrew binaries are available inside tmux popups
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+# Detach if invoked from inside the scratchpad popup itself (toggle close)
+if [[ "${TMUX_SCRATCH:-0}" == "1" || "${TMUX:-}" == *"/scratch,"* ]]; then
+    tmux -L scratch detach-client
+    exit 0
+fi
+
+# Open a persistent floating terminal on a dedicated tmux socket so it stays separate from project sessions
+tmux display-popup -E -w 80% -h 75% -T " Terminal (Cmd+l to hide) " \
+    "env -u TMUX TMUX_SCRATCH=1 tmux -L scratch -f '$HOME/.tmux.conf' new-session -A -s scratch -c '$HOME' \; set-option -t scratch status off"

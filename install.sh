@@ -46,6 +46,8 @@ chmod +x "$DOTFILES_DIR/bin/zk-daily"
 link_path "$DOTFILES_DIR/bin/zk-daily" "$HOME/.local/bin/zk-daily"
 chmod +x "$DOTFILES_DIR/bin/theme-switch"
 link_path "$DOTFILES_DIR/bin/theme-switch" "$HOME/.local/bin/theme-switch"
+chmod +x "$DOTFILES_DIR/bin/tmux-scratch"
+link_path "$DOTFILES_DIR/bin/tmux-scratch" "$HOME/.local/bin/tmux-scratch"
 
 # Initialize default theme if none is configured yet
 if [ ! -f "$HOME/.config/current-theme/name" ]; then
